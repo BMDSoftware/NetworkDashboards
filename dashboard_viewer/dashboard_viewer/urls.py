@@ -19,6 +19,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.static import serve
+from uploader.views import latest_upload_date
 
 from .views import (
     bad_request,
@@ -38,6 +39,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("martor/", include("martor.urls")),
     path("uploader/", include("uploader.urls")),
+    re_path(r"^api/(?P<data_source>[^/]+)/latest_upload_date/?$", latest_upload_date),
     re_path(
         rf'^{re.escape(settings.MEDIA_URL.lstrip("/"))}(?P<path>.*)$',
         serve,
