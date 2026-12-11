@@ -394,3 +394,8 @@ class DataSourceUpdate(viewsets.GenericViewSet):
             instance._prefetched_objects_cache = {}  # noqa
 
         return Response(serializer.data)
+
+def latest_upload_date(_request, data_source):
+    data_source = get_object_or_404(DataSource, hash=data_source)
+    last = UploadHistory.objects.filter(data_source=data_source).order_by("-upload_date").first()
+    return JsonResponse({"latest_upload_date": last.upload_date if last else None})
