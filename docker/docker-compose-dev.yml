@@ -1,3 +1,9 @@
+# Stack version: the same tag is used for both images and matches the GitHub release.
+# Required: set NETWORKDASHBOARDS_VERSION in .env (e.g. NETWORKDASHBOARDS_VERSION=2.0.0).
+# The upstream Apache Superset version is tracked by the superset/repo submodule.
+x-superset-image: &superset-image bmdsoftware/superset:${NETWORKDASHBOARDS_VERSION:?Set NETWORKDASHBOARDS_VERSION in docker/.env}
+x-dashboard-image: &dashboard-image bmdsoftware/dashboard:${NETWORKDASHBOARDS_VERSION:?Set NETWORKDASHBOARDS_VERSION in docker/.env}
+
 x-depends-on: &depends-on
   postgres:
     condition: service_healthy
@@ -69,7 +75,7 @@ version: "3.7"
 services:
   #### SUPERSET ####
   superset:
-    image: bmdsoftware/superset:${SUPERSET_VERSION:-5.0.2}
+    image: *superset-image
     build: *superset-app-build
     command: ["/app/docker/docker-bootstrap.sh", "app-gunicorn"]
     restart: unless-stopped
@@ -81,7 +87,7 @@ services:
       - ${SUPERSET_PORT}:8088
 
   superset-init:
-    image: bmdsoftware/superset:${SUPERSET_VERSION:-5.0.2}
+    image: *superset-image
     build: *superset-app-build
     command: ["/app/docker/docker-init.sh"]
     environment: *superset-environment
@@ -90,7 +96,7 @@ services:
     volumes: *superset-volumes
 
   superset-worker:
-    image: bmdsoftware/superset:${SUPERSET_VERSION:-5.0.2}
+    image: *superset-image
     build: *superset-app-build
     command: ["/app/docker/docker-bootstrap.sh", "worker"]
     restart: unless-stopped
@@ -100,7 +106,7 @@ services:
     volumes: *superset-volumes
 
   superset-worker-beat:
-    image: bmdsoftware/superset:${SUPERSET_VERSION:-5.0.2}
+    image: *superset-image
     build: *superset-app-build
     command: ["/app/docker/docker-bootstrap.sh", "beat"]
     restart: unless-stopped
@@ -141,7 +147,7 @@ services:
   ### DASHBOARD ###
 
   dashboard_worker:
-    image: bmdsoftware/dashboard:5.0.3-RC
+    image: *dashboard-image
     build: *dashboard-build
     environment: *dashboard-environment
     command: /app/docker-entrypoint-worker.sh
@@ -152,7 +158,7 @@ services:
       - ../dashboard_viewer:/app
 
   dashboard:
-    image: bmdsoftware/dashboard:5.0.3-RC
+    image: *dashboard-image
     build: *dashboard-build
     environment: *dashboard-environment
     ports:
